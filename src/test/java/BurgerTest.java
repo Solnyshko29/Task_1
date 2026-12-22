@@ -1,6 +1,7 @@
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,18 +29,25 @@ public class BurgerTest {
     @Mock
     Ingredient cheese;
 
-    @Test
-    public void checkPriceCalculation() {
-        when(bun.getPrice()).thenReturn(60f);
-        when(sauce.getPrice()).thenReturn(50f);
-        when(filling.getPrice()).thenReturn(100f);
+    @ParameterizedTest
+    @CsvSource({
+            "60, 50, 100, 270",
+            "0, 50, 100, 150",
+            "60, 0, 0, 120",
+            "0, 0, 0, 0",
+            "10.5, 5.5, 20.5, 47"
+    })
+    public void checkPriceCalculation(float bunPrice, float saucePrice, float fillingPrice, float expectedPrice) {
+        when(bun.getPrice()).thenReturn(bunPrice);
+        when(sauce.getPrice()).thenReturn(saucePrice);
+        when(filling.getPrice()).thenReturn(fillingPrice);
 
         Burger burger = new Burger();
         burger.setBuns(bun);
         burger.addIngredient(sauce);
         burger.addIngredient(filling);
 
-        assertEquals(270f, burger.getPrice());
+        assertEquals(expectedPrice, burger.getPrice());
     }
 
     @Test
